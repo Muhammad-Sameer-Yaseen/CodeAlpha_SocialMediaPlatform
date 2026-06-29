@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d12;
+  --surface:#16161e;
+  --card:#1c1c26;
+  --border:#2a2a3a;
+  --border2:#3a3a50;
+  --text:#e8e8f0;
+  --muted:#7070a0;
+  --accent:#7c6af7;
+  --accent2:#a78bfa;
+  --accent-bg:rgba(124,106,247,0.12);
+  --danger:#f87171;
+  --success:#4ade80;
+  --like:#f472b6;
+  --radius:10px;
+  --r2:16px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit;font-size:inherit;color:inherit}
+input,textarea{font-family:inherit;font-size:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;width:100%;outline:none;transition:border .2s}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+
+/* Layout */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,13,18,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.avatar-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer;border:2px solid var(--border2);transition:border-color .2s}
+.avatar-btn:hover{border-color:var(--accent)}
+
+.layout{display:flex;max-width:1100px;margin:0 auto;width:100%;padding:24px 16px;gap:24px;flex:1}
+.sidebar{width:220px;flex-shrink:0}
+.main{flex:1;max-width:640px}
+.right-panel{width:260px;flex-shrink:0}
+
+/* Sidebar nav */
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius);color:var(--muted);cursor:pointer;transition:all .15s;margin-bottom:4px;font-weight:500}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent2)}
+.nav-item svg{width:20px;height:20px;flex-shrink:0}
+.nav-btn{margin-top:12px;width:100%;padding:11px;background:var(--accent);color:#fff;border-radius:var(--radius);font-weight:600;font-size:15px;transition:opacity .2s}
+.nav-btn:hover{opacity:.85}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;margin-bottom:16px}
+.widget{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:16px}
+
+/* Post composer */
+.composer{display:flex;gap:14px;align-items:flex-start}
+.composer textarea{background:transparent;border:none;padding:0;font-size:16px;line-height:1.5;color:var(--text)}
+.composer textarea::placeholder{color:var(--muted)}
+.composer textarea:focus{border:none}
+.composer-actions{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);margin-top:12px}
+.post-btn{background:var(--accent);color:#fff;padding:8px 20px;border-radius:20px;font-weight:600;font-size:14px;transition:opacity .2s}
+.post-btn:hover{opacity:.85}
+.char-count{color:var(--muted);font-size:13px}
+
+/* Post */
+.post{display:flex;gap:14px;padding:18px 20px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer}
+.post:hover{background:rgba(255,255,255,.025)}
+.post:last-child{border-bottom:none}
+.post-body{flex:1;min-width:0}
+.post-header{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.post-name{font-weight:600;font-size:15px}
+.post-handle{color:var(--muted);font-size:13px}
+.post-time{color:var(--muted);font-size:12px;margin-left:auto}
+.post-text{line-height:1.6;color:var(--text);word-break:break-word;white-space:pre-wrap}
+.post-actions{display:flex;gap:24px;margin-top:14px}
+.action-btn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;transition:color .15s;padding:4px 0}
+.action-btn:hover.like-btn{color:var(--like)}
+.action-btn:hover.comment-btn{color:var(--accent)}
+.action-btn.liked{color:var(--like)}
+.action-btn svg{width:18px;height:18px}
+
+/* Avatar */
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;font-size:13px}
+.av32{width:32px;height:32px;font-size:12px}
+.av40{width:40px;height:40px}
+.av48{width:48px;height:48px;font-size:17px}
+.av64{width:64px;height:64px;font-size:22px}
+.av80{width:80px;height:80px;font-size:28px}
+
+/* Avatar colors */
+.ac0{background:#3b2f7a;color:#c4b5fd}
+.ac1{background:#1a3a52;color:#7dd3fc}
+.ac2{background:#2d1f47;color:#e879f9}
+.ac3{background:#1a3d2e;color:#6ee7b7}
+.ac4{background:#3d2a1a;color:#fbbf24}
+.ac5{background:#3d1a1a;color:#fca5a5}
+.ac6{background:#1a2b3d;color:#93c5fd}
+.ac7{background:#2d3019;color:#bef264}
+
+/* Comments */
+.comments-box{background:var(--surface);border-radius:var(--radius);margin-top:14px;overflow:hidden}
+.comment{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.comment:last-child{border-bottom:none}
+.comment-meta{font-weight:600;font-size:13px;margin-bottom:3px}
+.comment-text{font-size:14px;color:var(--text);line-height:1.5}
+.comment-input-row{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--border);align-items:center}
+.comment-input{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:14px;flex:1}
+.send-btn{background:var(--accent);color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s}
+.send-btn:hover{opacity:.8}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:0}
+.tab{padding:12px 20px;color:var(--muted);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-size:15px}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* Profile */
+.profile-banner{height:120px;background:linear-gradient(135deg,#2d1f5e,#1a1040);border-radius:var(--r2) var(--r2) 0 0;position:relative}
+.profile-info{padding:0 20px 20px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r2) var(--r2);margin-bottom:16px}
+.profile-av-wrap{margin-top:-44px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.follow-btn{padding:8px 20px;border-radius:20px;font-weight:600;font-size:14px;border:1px solid var(--accent);color:var(--accent2);transition:all .15s}
+.follow-btn:hover,.follow-btn.following{background:var(--accent);color:#fff;border-color:var(--accent)}
+.follow-btn.following:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+.profile-name{font-size:20px;font-weight:700;margin-bottom:2px}
+.profile-handle{color:var(--muted);font-size:14px;margin-bottom:8px}
+.profile-bio{color:var(--text);font-size:14px;line-height:1.6;margin-bottom:12px}
+.profile-stats{display:flex;gap:20px}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat-n{font-weight:700;font-size:16px}
+.stat-l{color:var(--muted);font-size:12px}
+
+/* Who to follow */
+.follow-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.follow-item:last-child{border-bottom:none}
+.follow-item-info{flex:1;min-width:0}
+.follow-item-name{font-weight:600;font-size:14px;cursor:pointer}
+.follow-item-name:hover{color:var(--accent2)}
+.follow-item-handle{color:var(--muted);font-size:12px}
+.follow-item-btn{padding:5px 14px;border-radius:16px;font-size:13px;font-weight:600;border:1px solid var(--border2);color:var(--text);transition:all .15s;flex-shrink:0}
+.follow-item-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.follow-item-btn.followed{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Modal / Auth */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);padding:32px;width:380px;max-width:90vw}
+.modal h2{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
+.modal p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--muted)}
+.field input{background:var(--surface)}
+.modal-btn{width:100%;padding:12px;border-radius:var(--radius);font-weight:600;font-size:15px;margin-top:4px;transition:opacity .2s}
+.modal-btn.primary{background:var(--accent);color:#fff}
+.modal-btn.primary:hover{opacity:.85}
+.modal-switch{text-align:center;margin-top:16px;color:var(--muted);font-size:14px}
+.modal-switch span{color:var(--accent2);cursor:pointer;font-weight:500}
+.modal-switch span:hover{text-decoration:underline}
+.error-msg{color:var(--danger);font-size:13px;margin-top:-8px;margin-bottom:12px}
+
+/* Notification */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#fff;padding:12px 20px;border-radius:var(--radius);font-weight:500;font-size:14px;z-index:300;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Trending */
+.trend-item{padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.trend-item:last-child{border-bottom:none}
+.trend-item:hover .trend-tag{color:var(--accent2)}
+.trend-cat{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.trend-tag{font-weight:600;font-size:14px;transition:color .15s}
+.trend-posts{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* Empty state */
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty svg{margin:0 auto 16px;opacity:.4}
+.empty p{font-size:16px;font-weight:500;color:var(--text);margin-bottom:6px}
+.empty span{font-size:14px}
+
+/* Responsive */
+@media(max-width:900px){.right-panel{display:none}}
+@media(max-width:640px){.sidebar{display:none}.main{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- Topbar -->
+<div class="topbar">
+  <span class="logo">Pulse</span>
+  <div class="topbar-right" id="topbar-right"></div>
+</div>
+
+<!-- Main layout -->
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <nav id="sidebar-nav"></nav>
+  </div>
+
+  <!-- Feed -->
+  <div class="main" id="main-content"></div>
+
+  <!-- Right panel -->
+  <div class="right-panel" id="right-panel"></div>
+</div>
+
+<!-- Auth modal -->
+<div class="modal-bg" id="auth-modal" style="display:none">
+  <div class="modal" id="auth-modal-inner"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATABASE (in-memory, localStorage-persisted)
+// ============================================================
+const DB = {
+  users: [],
+  posts: [],
+  comments: [],
+  likes: [],      // {userId, postId}
+  follows: [],    // {followerId, followingId}
+  currentUser: null,
+
+  save() {
+    try {
+      localStorage.setItem('pulse_db', JSON.stringify({
+        users: this.users,
+        posts: this.posts,
+        comments: this.comments,
+        likes: this.likes,
+        follows: this.follows
+      }));
+    } catch(e) {}
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem('pulse_db');
+      if (raw) {
+        const d = JSON.parse(raw);
+        this.users = d.users || [];
+        this.posts = d.posts || [];
+        this.comments = d.comments || [];
+        this.likes = d.likes || [];
+        this.follows = d.follows || [];
+      }
+    } catch(e) {}
+  },
+
+  nextId(arr) {
+    return arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1;
+  },
+
+  // AUTH
+  register(name, handle, bio, password) {
+    handle = handle.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!handle || !name || !password) return {error: 'All fields required'};
+    if (this.users.find(u => u.handle === handle)) return {error: 'Handle taken'};
+    const user = {
+      id: this.nextId(this.users),
+      name, handle, bio: bio || '',
+      password,
+      color: this.nextId(this.users) % 8,
+      createdAt: Date.now()
+    };
+    this.users.push(user);
+    this.save();
+    return {user};
+  },
+
+  login(handle, password) {
+    handle = handle.toLowerCase().trim();
+    const user = this.users.find(u => u.handle === handle && u.password === password);
+    if (!user) return {error: 'Invalid credentials'};
+    return {user};
+  },
+
+  // POSTS
+  createPost(userId, text) {
+    if (!text.trim()) return null;
+    const post = {
+      id: this.nextId(this.posts),
+      userId, text: text.trim(),
+      createdAt: Date.now()
+    };
+    this.posts.unshift(post);
+    this.save();
+    return post;
+  },
+
+  deletePost(postId, userId) {
+    const idx = this.posts.findIndex(p => p.id === postId && p.userId === userId);
+    if (idx === -1) return false;
+    this.posts.splice(idx, 1);
+    this.comments = this.comments.filter(c => c.postId !== postId);
+    this.likes = this.likes.filter(l => l.postId !== postId);
+    this.save();
+    return true;
+  },
+
+  // COMMENTS
+  addComment(userId, postId, text) {
+    if (!text.trim()) return null;
+    const c = {
+      id: this.nextId(this.comments),
+      userId, postId, text: text.trim(),
+      createdAt: Date.now()
+    };
+    this.comments.push(c);
+    this.save();
+    return c;
+  },
+
+  getComments(postId) {
+    return this.comments.filter(c => c.postId === postId)
+      .sort((a,b) => a.createdAt - b.createdAt);
+  },
+
+  // LIKES
+  toggleLike(userId, postId) {
+    const idx = this.likes.findIndex(l => l.userId === userId && l.postId === postId);
+    if (idx >= 0) {
+      this.likes.splice(idx, 1);
+      this.save();
+      return false;
+    }
+    this.likes.push({userId, postId});
+    this.save();
+    return true;
+  },
+
+  isLiked(userId, postId) {
+    return this.likes.some(l => l.userId === userId && l.postId === postId);
+  },
+
+  likeCount(postId) {
+    return this.likes.filter(l => l.postId === postId).length;
+  },
+
+  // FOLLOWS
+  toggleFollow(followerId, followingId) {
+    if (followerId === followingId) return false;
+    const idx = this.follows.findIndex(f => f.followerId === followerId && f.followingId === followingId);
+    if (idx >= 0) {
+      this.follows.splice(idx, 1);
+      this.save();
+      return false;
+    }
+    this.follows.push({followerId, followingId});
+    this.save();
+    return true;
+  },
+
+  isFollowing(followerId, followingId) {
+    return this.follows.some(f => f.followerId === followerId && f.followingId === followingId);
+  },
+
+  followerCount(userId) {
+    return this.follows.filter(f => f.followingId === userId).length;
+  },
+
+  followingCount(userId) {
+    return this.follows.filter(f => f.followerId === userId).length;
+  },
+
+  // FEED: posts from followed users + own
+  getFeed(userId) {
+    const followingIds = this.follows
+      .filter(f => f.followerId === userId)
+      .map(f => f.followingId);
+    const ids = new Set([userId, ...followingIds]);
+    return this.posts.filter(p => ids.has(p.userId));
+  },
+
+  getUserPosts(userId) {
+    return this.posts.filter(p => p.userId === userId).sort((a,b) => b.createdAt - a.createdAt);
+  },
+
+  getUser(id) { return this.users.find(u => u.id === id); },
+  getUserByHandle(handle) { return this.users.find(u => u.handle === handle); },
+
+  postCount(userId) { return this.posts.filter(p => p.userId === userId).length; },
+
+  // Suggestions: not already following, not self
+  getSuggestions(userId) {
+    const followingIds = new Set(this.follows.filter(f => f.followerId === userId).map(f => f.followingId));
+    return this.users.filter(u => u.id !== userId && !followingIds.has(u.id)).slice(0,5);
+  },
+
+  getTrending() {
+    const tags = {};
+    this.posts.forEach(p => {
+      const matches = p.text.match(/#\w+/g) || [];
+      matches.forEach(t => { tags[t] = (tags[t]||0) + 1; });
+    });
+    return Object.entries(tags).sort((a,b) => b[1]-a[1]).slice(0,5);
+  }
+};
+
+// ============================================================
+// SEED DATA
+// ============================================================
+function seedData() {
+  if (DB.users.length) return;
+  const seed = [
+    {name:'Alex Rivera', handle:'alexr', bio:'Designer & creative thinker ✦', password:'pass', color:0},
+    {name:'Sam Chen', handle:'samchen', bio:'Building things that matter.', password:'pass', color:1},
+    {name:'Mira Patel', handle:'mirap', bio:'Full-stack dev | coffee lover ☕', password:'pass', color:2},
+    {name:'Jordan Lee', handle:'jordanl', bio:'Product @ startup. Ideas first.', password:'pass', color:3},
+  ];
+  seed.forEach((s,i) => {
+    DB.users.push({id:i+1, ...s, createdAt: Date.now() - (4-i)*1e7});
+  });
+  const posts = [
+    {uid:1, text:'Just shipped a new design system. Consistency is everything. #design #ux'},
+    {uid:2, text:'Hot take: great code is poetry. Every function tells a story.'},
+    {uid:3, text:'Debugging for 3 hours only to find a missing semicolon. The classic. 😅 #dev'},
+    {uid:4, text:'Working on a new feature that will completely change how users interact with the product. Stay tuned. #product'},
+    {uid:1, text:'Typography is the silent language of design. Choose your words wisely—and your fonts too. #design'},
+    {uid:2, text:'Open source is the backbone of the modern web. Contribute if you can. Even tiny PRs matter. #opensource'},
+    {uid:3, text:'Late night coding session + lo-fi beats = peak productivity. ✨'},
+    {uid:4, text:'The best user experiences are the ones users never have to think about. #ux #product'},
+  ];
+  posts.forEach((p,i) => {
+    DB.posts.push({id:i+1, userId:p.uid, text:p.text, createdAt: Date.now() - (8-i)*3e5});
+  });
+  DB.follows.push(
+    {followerId:1, followingId:2},{followerId:1, followingId:3},
+    {followerId:2, followingId:1},{followerId:3, followingId:4},
+    {followerId:4, followingId:1},{followerId:4, followingId:2}
+  );
+  DB.likes.push(
+    {userId:2, postId:1},{userId:3, postId:1},{userId:4, postId:1},
+    {userId:1, postId:2},{userId:3, postId:2},
+    {userId:1, postId:3},{userId:2, postId:3},{userId:4, postId:3},
+    {userId:2, postId:5},{userId:3, postId:5},
+    {userId:1, postId:6},{userId:4, postId:6}
+  );
+  DB.comments.push(
+    {id:1, userId:2, postId:1, text:'Love the work! What tools are you using?', createdAt: Date.now()-1e6},
+    {id:2, userId:3, postId:1, text:'Looks stunning. Consistency really is key.', createdAt: Date.now()-9e5},
+    {id:3, userId:1, postId:2, text:'Couldn\'t agree more. Clean code reads like prose.', createdAt: Date.now()-8e5},
+    {id:4, userId:1, postId:3, text:'Classic! We\'ve all been there 😂', createdAt: Date.now()-7e5},
+  );
+  DB.save();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s/60)}m`;
+  if (s < 86400) return `${Math.floor(s/3600)}h`;
+  return `${Math.floor(s/86400)}d`;
+}
+
+function avatarEl(user, cls) {
+  const d = document.createElement('div');
+  d.className = `avatar ${cls} ac${user.color % 8}`;
+  d.textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return d;
+}
+
+function avatarHtml(user, cls) {
+  return `<div class="avatar ${cls} ac${user.color%8}">${user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// ROUTER (view state)
+// ============================================================
+let view = {page: 'feed', profileId: null};
+
+function navigate(page, profileId) {
+  view = {page, profileId: profileId || null};
+  render();
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+let authMode = 'login';
+
+function showAuth(mode) {
+  authMode = mode || 'login';
+  document.getElementById('auth-modal').style.display = 'flex';
+  renderAuthModal();
+}
+
+function hideAuth() {
+  document.getElementById('auth-modal').style.display = 'none';
+}
+
+function renderAuthModal() {
+  const el = document.getElementById('auth-modal-inner');
+  if (authMode === 'login') {
+    el.innerHTML = `
+      <h2>Welcome back</h2>
+      <p>Sign in to your Pulse account</p>
+      <div id="auth-error" class="error-msg" style="display:none"></div>
+      <div class="field"><label>Handle</label><input id="a-handle" placeholder="yourhandle" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="a-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="modal-btn primary" onclick="doLogin()">Sign in</button>
+      <div class="modal-switch">No account? <span onclick="showAuth('register')">Create one</span></div>
+    `;
+  } else {
+    el.innerHTML = `
+      <h2>Join Pulse</h2>
+      <p>Create your account and start connecting</p>
+      <div id="auth-error" class="error-msg" style="display:none"></div>
+      <div class="field"><label>Full name</label><input id="a-name" placeholder="Your Name"></div>
+      <div class="field"><label>Handle</label><input id="a-handle" placeholder="yourhandle"></div>
+      <div class="field"><label>Bio (optional)</label><input id="a-bio" placeholder="Tell us about yourself"></div>
+      <div class="field"><label>Password</label><input id="a-pass" type="password" placeholder="••••••••"></div>
+      <button class="modal-btn primary" onclick="doRegister()">Create account</button>
+      <div class="modal-switch">Have an account? <span onclick="showAuth('login')">Sign in</span></div>
+    `;
+  }
+  setTimeout(() => { const h = el.querySelector('#a-handle'); if (h) h.focus(); }, 50);
+}
+
+function showAuthError(msg) {
+  const e = document.getElementById('auth-error');
+  if (e) { e.textContent = msg; e.style.display = 'block'; }
+}
+
+function doLogin() {
+  const handle = document.getElementById('a-handle').value.trim();
+  const pass = document.getElementById('a-pass').value;
+  const res = DB.login(handle, pass);
+  if (res.error) return showAuthError(res.error);
+  DB.currentUser = res.user;
+  hideAuth();
+  render();
+  showToast(`Welcome back, ${res.user.name.split(' ')[0]}!`);
+}
+
+function doRegister() {
+  const name = document.getElementById('a-name').value.trim();
+  const handle = document.getElementById('a-handle').value.trim();
+  const bio = document.getElementById('a-bio').value.trim();
+  const pass = document.getElementById('a-pass').value;
+  const res = DB.register(name, handle, bio, pass);
+  if (res.error) return showAuthError(res.error);
+  DB.currentUser = res.user;
+  hideAuth();
+  render();
+  showToast(`Welcome to Pulse, ${res.user.name.split(' ')[0]}!`);
+}
+
+function doLogout() {
+  DB.currentUser = null;
+  view = {page:'feed', profileId:null};
+  render();
+}
+
+// Enter key on auth inputs
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('auth-modal').style.display !== 'none') {
+    if (authMode === 'login') doLogin(); else doRegister();
+  }
+});
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  renderTopbar();
+  renderSidebar();
+  renderRightPanel();
+  if (view.page === 'feed') renderFeed();
+  else if (view.page === 'explore') renderExplore();
+  else if (view.page === 'profile') renderProfile(view.profileId);
+  else if (view.page === 'notifications') renderNotifications();
+}
+
+function renderTopbar() {
+  const el = document.getElementById('topbar-right');
+  const cu = DB.currentUser;
+  if (cu) {
+    el.innerHTML = `
+      ${avatarHtml(cu,'av32')}
+      <button onclick="doLogout()" style="color:var(--muted);font-size:13px">Sign out</button>
+    `;
+    el.querySelector('.avatar').style.cursor = 'pointer';
+    el.querySelector('.avatar').onclick = () => navigate('profile', cu.id);
+  } else {
+    el.innerHTML = `
+      <button onclick="showAuth('login')" style="color:var(--muted);font-size:14px;font-weight:500">Sign in</button>
+      <button onclick="showAuth('register')" style="background:var(--accent);color:#fff;padding:7px 16px;border-radius:20px;font-weight:600;font-size:14px">Join</button>
+    `;
+  }
+}
+
+function renderSidebar() {
+  const el = document.getElementById('sidebar-nav');
+  const cu = DB.currentUser;
+  const navItems = [
+    {id:'feed', icon:homeIcon(), label:'Home'},
+    {id:'explore', icon:exploreIcon(), label:'Explore'},
+    {id:'notifications', icon:bellIcon(), label:'Notifications'},
+    {id:'profile', icon:userIcon(), label:'Profile', profileId: cu?.id},
+  ];
+  let html = navItems.map(n => `
+    <div class="nav-item ${view.page === n.id ? 'active' : ''}"
+      onclick="${n.id === 'profile' && cu ? `navigate('profile',${cu.id})` : n.id === 'profile' ? 'showAuth()' : `navigate('${n.id}')`}">
+      ${n.icon}<span>${n.label}</span>
+    </div>
+  `).join('');
+  if (cu) {
+    html += `<button class="nav-btn" onclick="document.getElementById('composer-textarea')?.focus()">Post</button>`;
+  } else {
+    html += `<button class="nav-btn" onclick="showAuth('register')">Join Pulse</button>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderRightPanel() {
+  const el = document.getElementById('right-panel');
+  const cu = DB.currentUser;
+  let html = '';
+
+  // Trending
+  const trending = DB.getTrending();
+  if (trending.length) {
+    html += `<div class="widget"><div style="font-weight:700;font-size:15px;margin-bottom:12px">Trending</div>`;
+    trending.forEach(([tag, count]) => {
+      html += `<div class="trend-item" onclick="navigate('explore')">
+        <div class="trend-cat">Topic</div>
+        <div class="trend-tag">${tag}</div>
+        <div class="trend-posts">${count} post${count>1?'s':''}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Who to follow
+  if (cu) {
+    const suggestions = DB.getSuggestions(cu.id);
+    if (suggestions.length) {
+      html += `<div class="widget"><div style="font-weight:700;font-size:15px;margin-bottom:12px">Who to follow</div>`;
+      suggestions.forEach(u => {
+        const following = DB.isFollowing(cu.id, u.id);
+        html += `<div class="follow-item">
+          ${avatarHtml(u,'av32')}
+          <div class="follow-item-info">
+            <div class="follow-item-name" onclick="navigate('profile',${u.id})">${u.name}</div>
+            <div class="follow-item-handle">@${u.handle}</div>
+          </div>
+          <button class="follow-item-btn ${following?'followed':''}" onclick="quickFollow(${u.id},this)">${following?'Following':'Follow'}</button>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  } else {
+    html += `<div class="widget" style="text-align:center">
+      <div style="font-weight:700;font-size:16px;margin-bottom:8px">New to Pulse?</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:16px">Join to connect and share your thoughts.</div>
+      <button onclick="showAuth('register')" style="background:var(--accent);color:#fff;padding:10px 20px;border-radius:20px;font-weight:600;width:100%">Create account</button>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function quickFollow(userId, btn) {
+  if (!DB.currentUser) return showAuth();
+  const was = DB.isFollowing(DB.currentUser.id, userId);
+  DB.toggleFollow(DB.currentUser.id, userId);
+  const now = !was;
+  btn.textContent = now ? 'Following' : 'Follow';
+  btn.classList.toggle('followed', now);
+  showToast(now ? 'Following!' : 'Unfollowed');
+  renderSidebar();
+}
+
+// ============================================================
+// FEED
+// ============================================================
+let openComments = new Set();
+let composerDraft = '';
+
+function renderFeed() {
+  const el = document.getElementById('main-content');
+  const cu = DB.currentUser;
+  let html = '';
+
+  // Tabs
+  html += `<div class="tabs">
+    <div class="tab active">For you</div>
+    <div class="tab" onclick="navigate('explore')" style="cursor:pointer">Explore</div>
+  </div>`;
+
+  // Composer
+  if (cu) {
+    html += `<div class="card" style="margin-top:16px">
+      <div class="composer">
+        ${avatarHtml(cu,'av40')}
+        <div style="flex:1">
+          <textarea id="composer-textarea" placeholder="What's on your mind?" rows="2" maxlength="280" oninput="updateCharCount(this)">${composerDraft}</textarea>
+          <div class="composer-actions">
+            <span class="char-count" id="char-count">${composerDraft.length}/280</span>
+            <button class="post-btn" onclick="submitPost()">Post</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Posts
+  const posts = cu ? DB.getFeed(cu.id) : [...DB.posts].sort((a,b) => b.createdAt - a.createdAt);
+  if (!posts.length) {
+    html += `<div class="card empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <p>Nothing here yet</p>
+      <span>Follow some people to see their posts!</span>
+    </div>`;
+  } else {
+    html += `<div class="card" style="padding:0">`;
+    posts.sort((a,b) => b.createdAt - a.createdAt).forEach(post => {
+      html += renderPost(post, cu);
+    });
+    html += `</div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function renderPost(post, cu) {
+  const user = DB.getUser(post.userId);
+  if (!user) return '';
+  const liked = cu ? DB.isLiked(cu.id, post.id) : false;
+  const likes = DB.likeCount(post.id);
+  const commentCount = DB.getComments(post.id).length;
+  const showComm = openComments.has(post.id);
+  const isOwn = cu && cu.id === post.userId;
+
+  let html = `<div class="post" id="post-${post.id}">
+    <div onclick="navigate('profile',${user.id})" style="cursor:pointer">${avatarHtml(user,'av40')}</div>
+    <div class="post-body">
+      <div class="post-header">
+        <span class="post-name" onclick="navigate('profile',${user.id})" style="cursor:pointer">${user.name}</span>
+        <span class="post-handle">@${user.handle}</span>
+        <span class="post-time">${timeAgo(post.createdAt)}</span>
+        ${isOwn ? `<button onclick="deletePost(${post.id})" style="margin-left:8px;color:var(--muted);font-size:12px" title="Delete">✕</button>` : ''}
+      </div>
+      <div class="post-text">${escHtml(post.text)}</div>
+      <div class="post-actions">
+        <button class="action-btn comment-btn" onclick="${cu ? `toggleComments(${post.id})` : 'showAuth()'}">
+          ${commentIcon()}
+          <span>${commentCount}</span>
+        </button>
+        <button class="action-btn like-btn ${liked ? 'liked' : ''}" onclick="${cu ? `toggleLike(${post.id},this)` : 'showAuth()'}">
+          ${heartIcon(liked)}
+          <span id="like-count-${post.id}">${likes}</span>
+        </button>
+        <button class="action-btn" onclick="copyLink(${post.id})">
+          ${shareIcon()}
+          <span>Share</span>
+        </button>
+      </div>
+      ${showComm ? renderComments(post.id, cu) : ''}
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderComments(postId, cu) {
+  const comments = DB.getComments(postId);
+  let html = `<div class="comments-box">`;
+  if (!comments.length) {
+    html += `<div style="padding:16px;color:var(--muted);font-size:14px;text-align:center">No comments yet. Be first!</div>`;
+  } else {
+    comments.forEach(c => {
+      const u = DB.getUser(c.userId);
+      if (!u) return;
+      html += `<div class="comment">
+        ${avatarHtml(u,'av32')}
+        <div>
+          <div class="comment-meta">${u.name} <span style="color:var(--muted);font-weight:400">@${u.handle} · ${timeAgo(c.createdAt)}</span></div>
+          <div class="comment-text">${escHtml(c.text)}</div>
+        </div>
+      </div>`;
+    });
+  }
+  if (cu) {
+    html += `<div class="comment-input-row">
+      ${avatarHtml(cu,'av32')}
+      <input class="comment-input" id="ci-${postId}" placeholder="Write a comment…" onkeydown="if(event.key==='Enter')submitComment(${postId})">
+      <button class="send-btn" onclick="submitComment(${postId})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function toggleComments(postId) {
+  if (openComments.has(postId)) openComments.delete(postId);
+  else openComments.add(postId);
+  render();
+  if (openComments.has(postId)) {
+    setTimeout(() => { const ci = document.getElementById(`ci-${postId}`); if(ci) ci.focus(); }, 100);
+  }
+}
+
+function submitComment(postId) {
+  const input = document.getElementById(`ci-${postId}`);
+  if (!input || !input.value.trim()) return;
+  DB.addComment(DB.currentUser.id, postId, input.value.trim());
+  render();
+}
+
+function toggleLike(postId, btn) {
+  if (!DB.currentUser) return showAuth();
+  const now = DB.toggleLike(DB.currentUser.id, postId);
+  btn.classList.toggle('liked', now);
+  const countEl = document.getElementById(`like-count-${postId}`);
+  if (countEl) countEl.textContent = DB.likeCount(postId);
+  btn.innerHTML = heartIcon(now) + `<span id="like-count-${postId}">${DB.likeCount(postId)}</span>`;
+}
+
+function submitPost() {
+  if (!DB.currentUser) return showAuth();
+  const ta = document.getElementById('composer-textarea');
+  if (!ta || !ta.value.trim()) return;
+  DB.createPost(DB.currentUser.id, ta.value.trim());
+  composerDraft = '';
+  openComments.clear();
+  showToast('Posted!');
+  render();
+}
+
+function updateCharCount(ta) {
+  composerDraft = ta.value;
+  const el = document.getElementById('char-count');
+  if (el) el.textContent = `${ta.value.length}/280`;
+}
+
+function deletePost(postId) {
+  if (!DB.currentUser) return;
+  if (!confirm('Delete this post?')) return;
+  DB.deletePost(postId, DB.currentUser.id);
+  openComments.delete(postId);
+  showToast('Post deleted');
+  render();
+}
+
+function copyLink(postId) {
+  navigator.clipboard?.writeText(`pulse://post/${postId}`).catch(()=>{});
+  showToast('Link copied!');
+}
+
+// ============================================================
+// EXPLORE
+// ============================================================
+let searchQ = '';
+
+function renderExplore() {
+  const el = document.getElementById('main-content');
+  const cu = DB.currentUser;
+  const q = searchQ.toLowerCase();
+
+  let posts = [...DB.posts].sort((a,b) => {
+    const scoreA = DB.likeCount(a.id) * 2 + DB.getComments(a.id).length;
+    const scoreB = DB.likeCount(b.id) * 2 + DB.getComments(b.id).length;
+    return scoreB - scoreA;
+  });
+
+  let users = [...DB.users];
+
+  if (q) {
+    posts = posts.filter(p => {
+      const u = DB.getUser(p.userId);
+      return p.text.toLowerCase().includes(q) || (u && (u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q)));
+    });
+    users = users.filter(u => u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q));
+  }
+
+  let html = `<div class="tabs"><div class="tab active">Explore</div></div>
+  <div style="margin:16px 0">
+    <input placeholder="Search people and posts…" value="${escHtml(searchQ)}" oninput="searchQ=this.value;renderExplore()" style="background:var(--card)">
+  </div>`;
+
+  if (q && users.length) {
+    html += `<div style="font-weight:700;font-size:14px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px">People</div>
+    <div class="card" style="padding:0;margin-bottom:16px">`;
+    users.forEach(u => {
+      const following = cu && DB.isFollowing(cu.id, u.id);
+      const isMe = cu && cu.id === u.id;
+      html += `<div class="follow-item" style="padding:14px 20px">
+        <div onclick="navigate('profile',${u.id})" style="cursor:pointer">${avatarHtml(u,'av40')}</div>
+        <div class="follow-item-info" style="cursor:pointer" onclick="navigate('profile',${u.id})">
+          <div style="font-weight:600;font-size:15px">${u.name}</div>
+          <div style="color:var(--muted);font-size:13px">@${u.handle}</div>
+        </div>
+        ${!isMe ? `<button class="follow-item-btn ${following?'followed':''}" onclick="quickFollow(${u.id},this)">${following?'Following':'Follow'}</button>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (posts.length) {
+    html += `<div style="font-weight:700;font-size:14px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px">${q ? 'Posts' : 'Trending posts'}</div>
+    <div class="card" style="padding:0">`;
+    posts.forEach(p => html += renderPost(p, cu));
+    html += `</div>`;
+  } else {
+    html += `<div class="card empty"><p>No results found</p><span>Try a different search term</span></div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(userId) {
+  const el = document.getElementById('main-content');
+  const cu = DB.currentUser;
+  const user = DB.getUser(userId);
+  if (!user) { el.innerHTML = '<div class="card">User not found</div>'; return; }
+
+  const isMe = cu && cu.id === userId;
+  const following = cu && !isMe && DB.isFollowing(cu.id, userId);
+  const posts = DB.getUserPosts(userId);
+
+  let html = `
+  <div class="profile-banner"></div>
+  <div class="profile-info">
+    <div class="profile-av-wrap">
+      ${avatarHtml(user,'av80')}
+      ${!isMe ? `<button class="follow-btn ${following?'following':''}" id="pf-follow-btn" onclick="profileFollow(${userId})">${following ? 'Following' : 'Follow'}</button>` : `<button class="follow-btn" onclick="showEditProfile()" style="border-color:var(--border2);color:var(--text)">Edit profile</button>`}
+    </div>
+    <div class="profile-name">${user.name}</div>
+    <div class="profile-handle">@${user.handle}</div>
+    ${user.bio ? `<div class="profile-bio">${escHtml(user.bio)}</div>` : ''}
+    <div class="profile-stats">
+      <div class="stat"><span class="stat-n">${DB.postCount(userId)}</span><span class="stat-l">Posts</span></div>
+      <div class="stat"><span class="stat-n">${DB.followerCount(userId)}</span><span class="stat-l" id="follower-count">Followers</span></div>
+      <div class="stat"><span class="stat-n">${DB.followingCount(userId)}</span><span class="stat-l">Following</span></div>
+    </div>
+  </div>
+  `;
+
+  if (posts.length) {
+    html += `<div class="card" style="padding:0">`;
+    posts.forEach(p => html += renderPost(p, cu));
+    html += `</div>`;
+  } else {
+    html += `<div class="card empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="3"/></svg>
+      <p>No posts yet</p>
+      <span>${isMe ? 'Share your first thought!' : `${user.name} hasn't posted yet`}</span>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function profileFollow(userId) {
+  if (!DB.currentUser) return showAuth();
+  const was = DB.isFollowing(DB.currentUser.id, userId);
+  DB.toggleFollow(DB.currentUser.id, userId);
+  const now = !was;
+  showToast(now ? 'Following!' : 'Unfollowed');
+  renderProfile(userId);
+  renderRightPanel();
+}
+
+function showEditProfile() {
+  if (!DB.currentUser) return;
+  const cu = DB.currentUser;
+  const modal = document.getElementById('auth-modal');
+  const inner = document.getElementById('auth-modal-inner');
+  inner.innerHTML = `
+    <h2>Edit profile</h2>
+    <p>Update your public information</p>
+    <div class="field"><label>Full name</label><input id="ep-name" value="${escHtml(cu.name)}"></div>
+    <div class="field"><label>Bio</label><textarea id="ep-bio" rows="3" style="background:var(--surface)">${escHtml(cu.bio)}</textarea></div>
+    <button class="modal-btn primary" onclick="saveProfile()">Save changes</button>
+    <button class="modal-btn" onclick="hideAuth()" style="border:1px solid var(--border);border-radius:var(--radius);padding:11px;margin-top:8px;width:100%">Cancel</button>
+  `;
+  modal.style.display = 'flex';
+}
+
+function saveProfile() {
+  const name = document.getElementById('ep-name').value.trim();
+  const bio = document.getElementById('ep-bio').value.trim();
+  if (!name) return;
+  DB.currentUser.name = name;
+  DB.currentUser.bio = bio;
+  const user = DB.getUser(DB.currentUser.id);
+  if (user) { user.name = name; user.bio = bio; }
+  DB.save();
+  hideAuth();
+  showToast('Profile updated!');
+  render();
+}
+
+// ============================================================
+// NOTIFICATIONS (mock)
+// ============================================================
+function renderNotifications() {
+  const el = document.getElementById('main-content');
+  const cu = DB.currentUser;
+  if (!cu) {
+    el.innerHTML = `<div class="card empty"><p>Sign in to see notifications</p><button onclick="showAuth()" style="background:var(--accent);color:#fff;padding:10px 24px;border-radius:20px;font-weight:600;margin-top:16px">Sign in</button></div>`;
+    return;
+  }
+
+  // Build notifications from DB activity around current user
+  const notifs = [];
+  DB.likes.forEach(l => {
+    const post = DB.posts.find(p => p.id === l.postId && p.userId === cu.id);
+    if (post && l.userId !== cu.id) {
+      const liker = DB.getUser(l.userId);
+      if (liker) notifs.push({type:'like', user:liker, post, ts: post.createdAt});
+    }
+  });
+  DB.follows.forEach(f => {
+    if (f.followingId === cu.id) {
+      const follower = DB.getUser(f.followerId);
+      if (follower) notifs.push({type:'follow', user:follower, ts: Date.now() - 1e6});
+    }
+  });
+  DB.comments.forEach(c => {
+    const post = DB.posts.find(p => p.id === c.postId && p.userId === cu.id);
+    if (post && c.userId !== cu.id) {
+      const commenter = DB.getUser(c.userId);
+      if (commenter) notifs.push({type:'comment', user:commenter, post, text:c.text, ts:c.createdAt});
+    }
+  });
+  notifs.sort((a,b) => b.ts - a.ts);
+
+  let html = `<div class="tabs"><div class="tab active">Notifications</div></div>`;
+  if (!notifs.length) {
+    html += `<div class="card empty" style="margin-top:16px"><p>No notifications yet</p><span>Activity from others will appear here</span></div>`;
+  } else {
+    html += `<div class="card" style="padding:0;margin-top:16px">`;
+    notifs.forEach(n => {
+      const icon = n.type === 'like' ? `<span style="color:var(--like)">♥</span>` :
+                   n.type === 'follow' ? `<span style="color:var(--accent2)">+</span>` :
+                   `<span style="color:var(--accent)">💬</span>`;
+      const msg = n.type === 'like' ? `liked your post` :
+                  n.type === 'follow' ? `followed you` :
+                  `commented: "${n.text.slice(0,50)}${n.text.length>50?'…':''}"`;
+      html += `<div class="post" style="align-items:center;gap:14px">
+        <div style="position:relative">
+          ${avatarHtml(n.user,'av40')}
+          <span style="position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:10px">${icon}</span>
+        </div>
+        <div>
+          <span style="font-weight:600;cursor:pointer" onclick="navigate('profile',${n.user.id})">${n.user.name}</span>
+          <span style="color:var(--muted)"> ${msg}</span>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px">${timeAgo(n.ts)}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// SVG icons
+function homeIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+}
+function exploreIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+}
+function bellIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+}
+function userIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+}
+function heartIcon(filled) {
+  if (filled) return `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" style="color:var(--like)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+}
+function commentIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+}
+function shareIcon() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+DB.load();
+seedData();
+render();
+</script>
+</body>
+</html>
